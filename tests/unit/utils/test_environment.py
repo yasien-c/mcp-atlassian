@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from mcp_atlassian.utils.environment import get_available_services
+from mcp_atlassian.utils.environment import get_available_services, get_tool_prefixes
 from tests.utils.assertions import assert_log_contains
 from tests.utils.mocks import MockEnvironment
 
@@ -261,3 +261,50 @@ class TestGetAvailableServices:
             _assert_authentication_logs(
                 caplog, "not_configured", ["confluence", "jira"]
             )
+
+
+class TestGetToolPrefixes:
+    """Test cases for get_tool_prefixes function."""
+
+    def test_default_prefixes(self):
+        """Test that default prefixes are returned when no environment variables are set."""
+        with MockEnvironment.clean_env():
+            result = get_tool_prefixes()
+            assert result == {"jira": "jira", "confluence": "confluence"}
+
+    def test_custom_jira_prefix(self):
+        """Test custom Jira prefix via environment variable."""
+        import os
+
+        with MockEnvironment.clean_env():
+            os.environ["JIRA_TOOL_PREFIX"] = "j"
+            result = get_tool_prefixes()
+            assert result == {"jira": "j", "confluence": "confluence"}
+
+    def test_custom_confluence_prefix(self):
+        """Test custom Confluence prefix via environment variable."""
+        import os
+
+        with MockEnvironment.clean_env():
+            os.environ["CONFLUENCE_TOOL_PREFIX"] = "c"
+            result = get_tool_prefixes()
+            assert result == {"jira": "jira", "confluence": "c"}
+
+    def test_empty_prefix(self):
+        """Test that empty string prefix is supported (no prefix)."""
+        import os
+
+        with MockEnvironment.clean_env():
+            os.environ["JIRA_TOOL_PREFIX"] = ""
+            result = get_tool_prefixes()
+            assert result == {"jira": "", "confluence": "confluence"}
+
+    def test_both_custom_prefixes(self):
+        """Test setting both custom prefixes."""
+        import os
+
+        with MockEnvironment.clean_env():
+            os.environ["JIRA_TOOL_PREFIX"] = "jira_tool"
+            os.environ["CONFLUENCE_TOOL_PREFIX"] = "conf"
+            result = get_tool_prefixes()
+            assert result == {"jira": "jira_tool", "confluence": "conf"}

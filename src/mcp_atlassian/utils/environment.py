@@ -128,3 +128,24 @@ def get_available_services() -> dict[str, bool | None]:
         )
 
     return {"confluence": confluence_is_setup, "jira": jira_is_setup}
+
+
+def get_tool_prefixes() -> dict[str, str]:
+    """Get the tool name prefixes for each service from environment variables.
+
+    Returns:
+        Dictionary mapping service names to their tool prefixes.
+        Empty string means no prefix will be used.
+
+    Environment Variables:
+        JIRA_TOOL_PREFIX: Prefix for Jira tools (default: "jira")
+        CONFLUENCE_TOOL_PREFIX: Prefix for Confluence tools (default: "confluence")
+    """
+    jira_prefix = os.getenv("JIRA_TOOL_PREFIX", "jira")
+    confluence_prefix = os.getenv("CONFLUENCE_TOOL_PREFIX", "confluence")
+
+    logger.debug(
+        f"Tool prefixes configured - Jira: '{jira_prefix}', Confluence: '{confluence_prefix}'"
+    )
+
+    return {"jira": jira_prefix, "confluence": confluence_prefix}

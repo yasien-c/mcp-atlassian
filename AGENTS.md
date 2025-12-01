@@ -36,7 +36,11 @@ uv run pytest                        # run full test suite
 
 ## Core MCP patterns
 
-**Tool naming**: `{service}_{action}` (e.g., `jira_create_issue`)
+**Tool naming**: `{prefix}_{action}` (e.g., `jira_create_issue`, `confluence_get_page`)
+- Tool prefixes are configurable via environment variables:
+  - `JIRA_TOOL_PREFIX` (default: `jira`)
+  - `CONFLUENCE_TOOL_PREFIX` (default: `confluence`)
+- Set to empty string to remove prefix: `JIRA_TOOL_PREFIX=""`
 
 **Architecture**:
 - **Mixins**: Functionality split into focused mixins extending base clients
