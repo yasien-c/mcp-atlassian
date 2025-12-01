@@ -329,8 +329,22 @@ main_mcp = AtlassianMCP(name="Atlassian MCP", lifespan=main_lifespan)
 
 # Get configurable tool prefixes
 tool_prefixes = get_tool_prefixes()
-main_mcp.mount(tool_prefixes["jira"], jira_mcp)
-main_mcp.mount(tool_prefixes["confluence"], confluence_mcp)
+
+# Handle mounting: if prefix is empty, copy tools directly from sub-server
+# Otherwise use normal mounting with prefix
+if tool_prefixes["jira"]:
+    main_mcp.mount(tool_prefixes["jira"], jira_mcp)
+else:
+    # Copy Jira tools directly without prefix
+    for tool_name, tool_obj in jira_mcp._tool_manager._tools.items():
+        main_mcp._tool_manager._tools[tool_name] = tool_obj
+
+if tool_prefixes["confluence"]:
+    main_mcp.mount(tool_prefixes["confluence"], confluence_mcp)
+else:
+    # Copy Confluence tools directly without prefix
+    for tool_name, tool_obj in confluence_mcp._tool_manager._tools.items():
+        main_mcp._tool_manager._tools[tool_name] = tool_obj
 
 
 @main_mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)
